@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruota della Fortuna</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --surface: #18181c;
+    --surface2: #222228;
+    --accent: #ff4d00;
+    --accent2: #ffaa00;
+    --text: #f0ece4;
+    --muted: #888;
+    --border: #2e2e38;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow Condensed', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 40px;
+    background-image: radial-gradient(ellipse at 50% 0%, #ff4d0015 0%, transparent 60%);
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    letter-spacing: 0.08em;
+    color: var(--text);
+    text-align: center;
+    margin-bottom: 4px;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 1rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+
+  .layout {
+    display: flex;
+    gap: 32px;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    max-width: 1000px;
+    flex-wrap: wrap;
+  }
+
+  /* ===== LEFT PANEL ===== */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    width: 280px;
+    flex-shrink: 0;
+  }
+
+  .panel h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.1em;
+    color: var(--accent2);
+    margin-bottom: 14px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem;
+    padding: 10px 14px;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input[type="text"]::placeholder { color: var(--muted); }
+  input[type="text"]:focus { border-color: var(--accent); }
+
+  .btn {
+    background: var(--accent);
+    color: #fff;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.08em;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+
+  .btn:hover { background: #ff6a2a; }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+  }
+
+  .btn-secondary:hover { background: var(--border); color: var(--text); }
+
+  .name-list {
+    list-style: none;
+    max-height: 280px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .name-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: background 0.15s;
+    gap: 8px;
+  }
+
+  .name-list li:hover { background: var(--surface2); }
+
+  .name-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .name-text { flex: 1; }
+
+  .del-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1.1rem;
+    line-height: 1;
+    padding: 0 2px;
+    transition: color 0.15s;
+  }
+  .del-btn:hover { color: var(--accent); }
+
+  .empty-msg {
+    color: var(--muted);
+    font-size: 0.9rem;
+    text-align: center;
+    padding: 16px 0;
+  }
+
+  .count-badge {
+    display: inline-block;
+    background: var(--surface2);
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-left: 8px;
+  }
+
+  .action-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  /* ===== WHEEL AREA ===== */
+  .wheel-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    flex: 1;
+    min-width: 300px;
+  }
+
+  .wheel-wrapper {
+    position: relative;
+    display: inline-block;
+  }
+
+  /* Pointer */
+  .pointer {
+    position: absolute;
+    top: 50%;
+    right: -18px;
+    transform: translateY(-50%);
+    width: 0; height: 0;
+    border-top: 16px solid transparent;
+    border-bottom: 16px solid transparent;
+    border-right: 32px solid var(--accent);
+    filter: drop-shadow(0 0 8px #ff4d0088);
+    z-index: 10;
+  }
+
+  canvas {
+    border-radius: 50%;
+    box-shadow: 0 0 40px #ff4d0033, 0 0 0 4px var(--surface2);
+    display: block;
+  }
+
+  .spin-btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.12em;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 48px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s, box-shadow 0.2s;
+    box-shadow: 0 4px 24px #ff4d0055;
+  }
+
+  .spin-btn:hover { box-shadow: 0 6px 32px #ff4d0088; transform: translateY(-1px); }
+  .spin-btn:active { transform: scale(0.97); }
+  .spin-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* ===== RESULT OVERLAY ===== */
+  .result-banner {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    padding: 20px 40px;
+    text-align: center;
+    box-shadow: 0 0 40px #ff4d0033;
+    animation: popIn 0.35s cubic-bezier(.34,1.56,.64,1) both;
+  }
+
+  .result-banner.show { display: flex; }
+
+  .result-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .result-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    color: var(--accent2);
+    letter-spacing: 0.06em;
+    line-height: 1;
+  }
+
+  .confetti-area {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.7); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes fall {
+    0%   { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  .history-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    width: 280px;
+  }
+
+  .history-panel h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .history-list {
+    list-style: none;
+    font-size: 0.95rem;
+  }
+
+  .history-list li {
+    padding: 5px 8px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+  }
+
+  .history-list li:first-child { color: var(--text); font-weight: 700; }
+
+  .hist-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.9rem;
+    color: var(--border);
+    min-width: 18px;
+  }
+</style>
+</head>
+<body>
+
+<h1>RUOTA della <span>Fortuna</span></h1>
+<p class="subtitle">Inserisci i nomi · Gira · Scopri il vincitore</p>
+
+<div class="layout">
+
+  <!-- LEFT: input + lista -->
+  <div class="panel">
+    <h2>Partecipanti <span class="count-badge" id="count">0</span></h2>
+    <div class="input-row">
+      <input type="text" id="nameInput" placeholder="Inserisci un nome…" maxlength="30">
+      <button class="btn" id="addBtn">+</button>
+    </div>
+    <ul class="name-list" id="nameList">
+      <li class="empty-msg" id="emptyMsg">Nessun nome ancora.</li>
+    </ul>
+    <div class="action-row">
+      <button class="btn btn-secondary" style="flex:1" id="clearBtn">Svuota lista</button>
+    </div>
+  </div>
+
+  <!-- CENTER: wheel -->
+  <div class="wheel-area">
+    <div class="wheel-wrapper">
+      <canvas id="wheelCanvas" width="360" height="360"></canvas>
+      <div class="pointer"></div>
+    </div>
+
+    <div class="result-banner" id="resultBanner">
+      <div class="result-label">🎉 Il sorteggiato è</div>
+      <div class="result-name" id="resultName">—</div>
+    </div>
+
+    <button class="spin-btn" id="spinBtn" disabled>GIRA LA RUOTA</button>
+  </div>
+
+  <!-- RIGHT: history -->
+  <div class="history-panel">
+    <h2>Ultimi sorteggi</h2>
+    <ul class="history-list" id="historyList">
+      <li style="color:var(--muted);font-size:.9rem">Ancora nessuno.</li>
+    </ul>
+  </div>
+
+</div>
+
+<canvas class="confetti-area" id="confettiCanvas"></canvas>
+
+<script>
+// ===== STATE =====
+let names = [];
+let spinning = false;
+let currentAngle = 0;
+let history = [];
+
+const PALETTE = [
+  '#ff4d00','#ff8c00','#ffd000','#39c96e','#00bcd4',
+  '#7c4dff','#e91e8c','#00e5ff','#ff6e40','#69f0ae',
+  '#ea80fc','#40c4ff','#ccff90','#ff6d00','#d500f9'
+];
+
+// ===== DOM =====
+const nameInput = document.getElementById('nameInput');
+const addBtn    = document.getElementById('addBtn');
+const nameList  = document.getElementById('nameList');
+const emptyMsg  = document.getElementById('emptyMsg');
+const countEl   = document.getElementById('count');
+const clearBtn  = document.getElementById('clearBtn');
+const spinBtn   = document.getElementById('spinBtn');
+const canvas    = document.getElementById('wheelCanvas');
+const ctx       = canvas.getContext('2d');
+const resultBanner = document.getElementById('resultBanner');
+const resultName   = document.getElementById('resultName');
+const historyList  = document.getElementById('historyList');
+const confettiCanvas = document.getElementById('confettiCanvas');
+const cctx = confettiCanvas.getContext('2d');
+
+// ===== ADD NAME =====
+function addName() {
+  const val = nameInput.value.trim();
+  if (!val) return;
+  names.push(val);
+  nameInput.value = '';
+  renderList();
+  drawWheel();
+  updateSpinBtn();
+  nameInput.focus();
+}
+
+addBtn.addEventListener('click', addName);
+nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') addName(); });
+
+// ===== REMOVE NAME =====
+function removeName(i) {
+  names.splice(i, 1);
+  renderList();
+  drawWheel();
+  updateSpinBtn();
+}
+
+// ===== CLEAR =====
+clearBtn.addEventListener('click', () => {
+  if (names.length === 0) return;
+  if (!confirm('Svuotare tutta la lista?')) return;
+  names = [];
+  renderList();
+  drawWheel();
+  updateSpinBtn();
+  resultBanner.classList.remove('show');
+});
+
+// ===== RENDER LIST =====
+function renderList() {
+  countEl.textContent = names.length;
+  if (names.length === 0) {
+    nameList.innerHTML = '';
+    nameList.appendChild(emptyMsg);
+    return;
+  }
+  nameList.innerHTML = '';
+  names.forEach((n, i) => {
+    const li = document.createElement('li');
+    const dot = document.createElement('span');
+    dot.className = 'name-dot';
+    dot.style.background = PALETTE[i % PALETTE.length];
+    const txt = document.createElement('span');
+    txt.className = 'name-text';
+    txt.textContent = n;
+    const del = document.createElement('button');
+    del.className = 'del-btn';
+    del.innerHTML = '×';
+    del.title = 'Rimuovi';
+    del.addEventListener('click', () => removeName(i));
+    li.appendChild(dot);
+    li.appendChild(txt);
+    li.appendChild(del);
+    nameList.appendChild(li);
+  });
+}
+
+// ===== DRAW WHEEL =====
+function drawWheel(highlightIdx = -1) {
+  const W = canvas.width, H = canvas.height;
+  const cx = W/2, cy = H/2, r = W/2 - 6;
+  ctx.clearRect(0, 0, W, H);
+
+  if (names.length === 0) {
+    // Empty state
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI*2);
+    ctx.fillStyle = '#1a1a20';
+    ctx.fill();
+    ctx.strokeStyle = '#2e2e38';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = '#444';
+    ctx.font = '600 16px Barlow Condensed';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Aggiungi dei nomi!', cx, cy);
+    return;
+  }
+
+  const n = names.length;
+  const slice = (Math.PI * 2) / n;
+
+  for (let i = 0; i < n; i++) {
+    const start = currentAngle + i * slice;
+    const end   = start + slice;
+    const color = PALETTE[i % PALETTE.length];
+
+    // Slice fill
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, start, end);
+    ctx.closePath();
+    ctx.fillStyle = highlightIdx === i ? '#fff' : color;
+    ctx.fill();
+    ctx.strokeStyle = '#0d0d0f';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Label
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(start + slice / 2);
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+
+    const maxLen = r * 0.72;
+    const fontSize = Math.min(18, Math.max(10, 280 / n));
+    ctx.font = `700 ${fontSize}px Barlow Condensed`;
+    ctx.fillStyle = '#0d0d0f';
+    // Shadow for readability
+    ctx.shadowColor = 'rgba(255,255,255,0.3)';
+    ctx.shadowBlur = 2;
+
+    let label = names[i];
+    // Truncate if too long
+    while (ctx.measureText(label).width > maxLen - 20 && label.length > 1) {
+      label = label.slice(0, -1);
+    }
+    if (label !== names[i]) label += '…';
+
+    ctx.fillText(label, r - 12, 0);
+    ctx.restore();
+  }
+
+  // Center circle
+  ctx.beginPath();
+  ctx.arc(cx, cy, 22, 0, Math.PI*2);
+  ctx.fillStyle = '#0d0d0f';
+  ctx.fill();
+  ctx.strokeStyle = '#ff4d00';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+}
+
+// ===== SPIN =====
+function updateSpinBtn() {
+  spinBtn.disabled = names.length < 2 || spinning;
+}
+
+spinBtn.addEventListener('click', () => {
+  if (spinning || names.length < 2) return;
+  spinning = true;
+  spinBtn.disabled = true;
+  resultBanner.classList.remove('show');
+
+  // Pick winner
+  const winnerIdx = Math.floor(Math.random() * names.length);
+
+  // The wheel stops with winnerIdx at the right (pointer at right side = angle 0)
+  // Pointer is at right, so winner slice center should end at 0
+  const n = names.length;
+  const slice = (Math.PI * 2) / n;
+  // Target: currentAngle + winnerIdx*slice + slice/2 = 2π*k (mod 2π) → lands at 0 (right)
+  // Pointer is at RIGHT side of canvas.
+  // Actually pointer is at 3 o'clock = angle 0 in canvas (East)
+  // We want: currentAngle + winnerIdx*slice + slice/2 ≡ 0 (mod 2π)
+  // So target rotation delta = -(currentAngle + winnerIdx*slice + slice/2) + 2π*k
+  const currentNorm = currentAngle % (Math.PI * 2);
+  const targetSliceCenter = winnerIdx * slice + slice / 2;
+  // How much to rotate so sliceCenter aligns with pointer (east = 0)
+  // We want: (currentAngle + delta + targetSliceCenter) ≡ 0 (mod 2π)
+  // delta = -currentAngle - targetSliceCenter + 2π*k
+  const spins = 5 + Math.floor(Math.random() * 4); // 5-8 full rotations
+  let delta = -currentNorm - targetSliceCenter;
+  delta = delta % (Math.PI * 2);
+  if (delta > 0) delta -= Math.PI * 2; // make negative (spin clockwise = subtract)
+  delta -= Math.PI * 2 * spins; // add extra spins
+
+  const totalRotation = delta; // negative = clockwise in canvas (right-hand)
+  const duration = 4000 + Math.random() * 1500;
+  const startAngle = currentAngle;
+  const startTime = performance.now();
+
+  function easeOut(t) {
+    // Cubic ease out
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+  function animate(now) {
+    const elapsed = now - startTime;
+    const t = Math.min(elapsed / duration, 1);
+    const easedT = easeOut(t);
+    currentAngle = startAngle + totalRotation * easedT;
+    drawWheel();
+    if (t < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      currentAngle = startAngle + totalRotation;
+      spinning = false;
+      drawWheel(winnerIdx);
+      showResult(winnerIdx);
+      updateSpinBtn();
+    }
+  }
+
+  requestAnimationFrame(animate);
+});
+
+function showResult(idx) {
+  const winner = names[idx];
+  resultName.textContent = winner;
+  resultBanner.classList.remove('show');
+  void resultBanner.offsetWidth; // reflow for animation restart
+  resultBanner.classList.add('show');
+
+  // History
+  history.unshift(winner);
+  if (history.length > 8) history = history.slice(0, 8);
+  renderHistory();
+
+  // Confetti
+  launchConfetti();
+}
+
+// ===== HISTORY =====
+function renderHistory() {
+  if (history.length === 0) {
+    historyList.innerHTML = '<li style="color:var(--muted);font-size:.9rem">Ancora nessuno.</li>';
+    return;
+  }
+  historyList.innerHTML = '';
+  history.forEach((n, i) => {
+    const li = document.createElement('li');
+    const num = document.createElement('span');
+    num.className = 'hist-num';
+    num.textContent = i === 0 ? '🏆' : `#${i+1}`;
+    const txt = document.createElement('span');
+    txt.textContent = n;
+    li.appendChild(num);
+    li.appendChild(txt);
+    historyList.appendChild(li);
+  });
+}
+
+// ===== CONFETTI =====
+let confettiParticles = [];
+let confettiRAF = null;
+
+function launchConfetti() {
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+  confettiParticles = [];
+  for (let i = 0; i < 120; i++) {
+    confettiParticles.push({
+      x: Math.random() * confettiCanvas.width,
+      y: -10 - Math.random() * 200,
+      w: 8 + Math.random() * 8,
+      h: 4 + Math.random() * 6,
+      color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
+      speed: 2.5 + Math.random() * 4,
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.2,
+      drift: (Math.random() - 0.5) * 1.5,
+    });
+  }
+  if (confettiRAF) cancelAnimationFrame(confettiRAF);
+  animateConfetti();
+}
+
+function animateConfetti() {
+  cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  confettiParticles.forEach(p => {
+    p.y += p.speed;
+    p.x += p.drift;
+    p.angle += p.spin;
+    cctx.save();
+    cctx.translate(p.x, p.y);
+    cctx.rotate(p.angle);
+    cctx.fillStyle = p.color;
+    cctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+    cctx.restore();
+  });
+  confettiParticles = confettiParticles.filter(p => p.y < confettiCanvas.height + 20);
+  if (confettiParticles.length > 0) {
+    confettiRAF = requestAnimationFrame(animateConfetti);
+  } else {
+    cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  }
+}
+
+window.addEventListener('resize', () => {
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+});
+
+// ===== INIT =====
+renderList();
+drawWheel();
+updateSpinBtn();
+</script>
+</body>
+</html>
